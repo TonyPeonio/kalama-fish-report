@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Joey's Kalama Fish Report</title>
+  <meta name="description" content="Water levels, fish counts, trout stocking and weather for the Columbia, the Kalama River and nearby lakes. Updated every morning.">
+  <meta name="theme-color" content="#0f2e33">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2e33'/%3E%3Cpath d='M10 32c8-12 22-14 32-6l10-8v28l-10-8c-10 8-24 6-32-6z' fill='%23ff8a5c'/%3E%3Ccircle cx='21' cy='29' r='2.4' fill='%230f2e33'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Joey's Kalama Fish Report, back to top">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14"/><path d="M10 32c8-12 22-14 32-6l10-8v28l-10-8c-10 8-24 6-32-6z"/><circle cx="21" cy="29" r="2.4"/></svg>
+      <span class="brand-text"><b>Joey's Fish Report</b><small>Kalama, Washington</small></span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#river">Columbia</a>
+      <a href="#hatchery">Hatchery counts</a>
+      <a href="#dam">Bonneville</a>
+      <a href="#flows">Rivers</a>
+      <a href="#lakes">Lakes</a>
+      <a href="#weather">Weather</a>
+    </nav>
+    <div class="refresh">
+      <span class="updated" id="updated" aria-live="polite">Loading…</span>
+      <button class="btn btn-primary" id="refresh-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="notice" id="notice" hidden></div>
+
+    <!-- Hero: the Columbia at Kalama -->
+    <section class="hero" id="river" aria-labelledby="river-title">
+      <div class="hero-copy">
+        <p class="eyebrow" id="hero-eyebrow">Columbia River at Kalama</p>
+        <h1 id="river-title" class="hero-figure"><span id="hero-value">–</span><span class="unit">ft</span></h1>
+        <div class="trend-chip" id="hero-trend"></div>
+        <p class="hero-summary" id="hero-summary"></p>
+        <div class="hero-actions">
+          <button class="btn" type="button" data-detail="stage">See the full chart</button>
+        </div>
+      </div>
+      <div class="scene-wrap">
+        <div class="scene" id="scene" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Conditions right now"></section>
+
+    <section class="block" id="hatchery" aria-labelledby="hatchery-title">
+      <div class="block-head">
+        <div>
+          <h2 id="hatchery-title">Hatchery fish counts</h2>
+          <p class="sub" id="hatchery-sub"></p>
+        </div>
+        <div class="seg" id="river-tabs" role="tablist" aria-label="River"></div>
+      </div>
+      <div id="hatchery-body"></div>
+    </section>
+
+    <section class="block" id="dam" aria-labelledby="dam-title">
+      <div class="block-head">
+        <div>
+          <h2 id="dam-title">Bonneville Dam fish ladder</h2>
+          <p class="sub" id="dam-sub"></p>
+        </div>
+        <div class="filters">
+          <div class="seg" id="dam-species" role="tablist" aria-label="Species"></div>
+          <div class="seg" id="dam-range" role="tablist" aria-label="Time range"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat-row" id="dam-stats"></div>
+        <div id="dam-chart"></div>
+        <p class="footnote" id="dam-note"></p>
+      </div>
+    </section>
+
+    <section class="block" id="flows" aria-labelledby="flows-title">
+      <div class="block-head">
+        <div>
+          <h2 id="flows-title">River flows</h2>
+          <p class="sub">How much water is coming down each river, and whether that is normal for the date. Tap a river for its full chart.</p>
+        </div>
+      </div>
+      <div class="grid grid-flows" id="flows-body"></div>
+    </section>
+
+    <section class="block" id="lakes" aria-labelledby="lakes-title">
+      <div class="block-head">
+        <div>
+          <h2 id="lakes-title">Lakes &amp; trout stocking</h2>
+          <p class="sub" id="lakes-sub"></p>
+        </div>
+      </div>
+      <div class="grid grid-lakes" id="lakes-body"></div>
+    </section>
+
+    <section class="block" id="weather" aria-labelledby="weather-title">
+      <div class="block-head">
+        <div>
+          <h2 id="weather-title">Weather &amp; tides</h2>
+          <p class="sub" id="weather-sub"></p>
+        </div>
+      </div>
+      <div id="alerts"></div>
+      <div class="card forecast" id="forecast"></div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Tides at Kalama</h3>
+          <p class="sub" id="tide-sub"></p>
+        </div>
+        <div id="tide-chart"></div>
+        <div class="tide-list" id="tide-list"></div>
+      </div>
+    </section>
+
+    <section class="block" id="sources" aria-labelledby="sources-title">
+      <div class="block-head">
+        <div>
+          <h2 id="sources-title">Where the numbers come from</h2>
+          <p class="sub">Collected automatically every morning from public agency websites. Nothing here is estimated or made up; if a source is down, the last good reading stays up and is marked below.</p>
+        </div>
+      </div>
+      <div class="card sources" id="sources-body"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built for Joey. All numbers are preliminary and come straight from WDFW, NOAA, USGS, the National Weather Service and Columbia Basin Research. Always check the <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener">current WDFW rules</a> before you fish.</p>
+  </footer>
+
+  <dialog class="detail" id="detail" aria-labelledby="detail-title">
+    <div class="detail-head">
+      <div>
+        <p class="eyebrow" id="detail-eyebrow"></p>
+        <h2 id="detail-title"></h2>
+      </div>
+      <button class="icon-btn" type="button" id="detail-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

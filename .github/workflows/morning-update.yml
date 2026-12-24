@@ -1,0 +1,64 @@
+# Collects fresh data every morning and publishes the site to GitHub Pages.
+# Runs entirely on GitHub's servers: no computer needs to be on, and no AI is involved.
+name: Morning update
+
+on:
+  schedule:
+    # 13:20 UTC = 5:20 AM Pacific in winter, 6:20 AM in summer.
+    - cron: '20 13 * * *'
+  workflow_dispatch:        # "Run workflow" button on the Actions tab
+  push:
+    branches: [main]
+    paths-ignore: ['site/data/**', 'README.md']
+
+permissions:
+  contents: write           # save the day's data back to the repo
+  pages: write
+  id-token: write
+
+concurrency:
+  group: morning-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Collect data
+        # A source being down must never stop the site from publishing:
+        # the scraper keeps the last good numbers for anything it could not reach.
+        run: node scraper/run.mjs || echo "::warning::Scraper reported a failure; publishing the last good data."
+
+      - name: Save data to the repository
+        run: |
+          git config user.name "fish-report-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data
+          if git diff --cached --quiet; then
+            echo "No data changes."
+          else
+            git commit -m "Data update $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
