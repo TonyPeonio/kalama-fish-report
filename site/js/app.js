@@ -789,16 +789,18 @@ async function refresh() {
   const label = $('updated');
   try {
     let usedServer = false;
-    try {
-      // When the site is run with `npm start`, the local server re-runs the whole scraper.
-      label.textContent = 'Collecting everything…';
-      const res = await fetch('api/refresh', { method: 'POST' });
-      if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
-        await res.json();
-        await loadData();
-        usedServer = true;
-      }
-    } catch { /* static hosting: fall through */ }
+    if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+      try {
+        // Run with `npm start`: the local server re-runs the whole scraper, PDFs included.
+        label.textContent = 'Collecting everything…';
+        const res = await fetch('api/refresh', { method: 'POST' });
+        if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
+          await res.json();
+          await loadData();
+          usedServer = true;
+        }
+      } catch { /* no local server: fall through */ }
+    }
     if (usedServer) {
       toast('Everything is refreshed, including the WDFW reports.');
     } else {
